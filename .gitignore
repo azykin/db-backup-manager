@@ -1,0 +1,11 @@
+/db-backup-manager
+.env
+.env.local
+/data/
+/credentials/
+/config.json
+*.db*
+*.conf
+*.test
+__pycache__/
+*.out
