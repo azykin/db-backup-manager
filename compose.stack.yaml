@@ -1,0 +1,43 @@
+services:
+  s3-gateway:
+    build: ../s3-drive-gateway
+    restart: unless-stopped
+    stop_grace_period: 65s
+    ports:
+      - "127.0.0.1:9000:9000"
+      - "127.0.0.1:9080:8080"
+    environment:
+      ADMIN_TOKEN: ${GATEWAY_ADMIN_TOKEN:?set GATEWAY_ADMIN_TOKEN}
+      S3_ACCESS_KEY: ${S3_ACCESS_KEY:?set S3_ACCESS_KEY}
+      S3_SECRET_KEY: ${S3_SECRET_KEY:?set S3_SECRET_KEY}
+      LOCAL_ROOT: /drives
+      GATEWAY_CONFIG_JSON: ${GATEWAY_CONFIG_JSON:-}
+      PROBE_INTERVAL: ${PROBE_INTERVAL:-1m}
+    volumes:
+      - gateway-data:/data
+      - gateway-local:/drives
+  backup-manager:
+    build: .
+    restart: unless-stopped
+    stop_grace_period: 25s
+    ports:
+      - "127.0.0.1:9081:8080"
+    environment:
+      ADMIN_TOKEN: ${BACKUP_ADMIN_TOKEN:?set BACKUP_ADMIN_TOKEN}
+      S3_ENDPOINT: http://s3-gateway:9000
+      S3_BUCKET: ${S3_BUCKET:-backups}
+      S3_PREFIX: ${S3_PREFIX:-archives}
+      S3_REGION: ${S3_REGION:-us-east-1}
+      S3_ACCESS_KEY: ${S3_ACCESS_KEY:?set S3_ACCESS_KEY}
+      S3_SECRET_KEY: ${S3_SECRET_KEY:?set S3_SECRET_KEY}
+      BACKUP_CONFIG_JSON: ${BACKUP_CONFIG_JSON:-}
+      JOB_TIMEOUT: ${JOB_TIMEOUT:-6h}
+    volumes:
+      - backup-data:/data
+    depends_on:
+      s3-gateway:
+        condition: service_healthy
+volumes:
+  gateway-data:
+  gateway-local:
+  backup-data:
