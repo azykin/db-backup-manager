@@ -4,7 +4,7 @@ WORKDIR /src
 COPY go.mod go.sum ./
 RUN go mod download && go mod verify
 COPY *.go ./
-RUN go test ./... && go build -trimpath -ldflags="-s -w" -o /app .
+RUN go test -trimpath ./... && go build -trimpath -ldflags="-s -w" -o /app .
 
 FROM alpine:3.23
 RUN apk add --no-cache ca-certificates tzdata postgresql18-client zstd && \
